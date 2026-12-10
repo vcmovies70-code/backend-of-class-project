@@ -12,7 +12,10 @@ const productRoutes = require('./route/productRoute.js');
 app.use(express.json());
 app.use(cors());
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
+
+// connect to database
+connectDB();
 
 // home route
 app.get('/', (req, res) => {
@@ -22,10 +25,14 @@ app.get('/', (req, res) => {
 // routes
 app.use('/api/users', userRoute);
 app.use('/api/blogs', blogRoutes);
-app.use("/api/products", productRoutes);
+app.use('/api/products', productRoutes);
 
-connectDB();
+// only start the server when running on your computer, not on Vercel
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+// Vercel needs this
+module.exports = app;
